@@ -1,33 +1,35 @@
 console.log('🪦 — Never see youtube ads again!');
-// YouTube to inv.nadeko.net redirector
-// This script intercepts YouTube URLs and redirects them to Invidious
+// YouTube → Brave
+// Intercepts YouTube video links and sends them to open.html, which copies the
+// YouTube URL to the clipboard and hands the video to Brave via the
+// openinbrave:// link handled by the OpenInBrave helper app.
+
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 // Function to extract video ID from various YouTube URL formats
 function extractVideoId(url) {
   try {
     const urlObj = new URL(url);
-    
+    let id = null;
+
     // Standard youtube.com/watch?v=VIDEO_ID
     if (urlObj.hostname.includes('youtube.com') && urlObj.pathname === '/watch') {
-      return urlObj.searchParams.get('v');
+      id = urlObj.searchParams.get('v');
     }
-    
+
     // Short format youtu.be/VIDEO_ID
-    if (urlObj.hostname === 'youtu.be') {
-      return urlObj.pathname.slice(1).split('?')[0];
+    else if (urlObj.hostname === 'youtu.be') {
+      id = urlObj.pathname.slice(1);
     }
-    
+
     // Embedded format youtube.com/embed/VIDEO_ID
-    if (urlObj.hostname.includes('youtube.com') && urlObj.pathname.startsWith('/embed/')) {
-      return urlObj.pathname.split('/')[2].split('?')[0];
-    }
-    
     // Shorts format youtube.com/shorts/VIDEO_ID
-    if (urlObj.hostname.includes('youtube.com') && urlObj.pathname.startsWith('/shorts/')) {
-      return urlObj.pathname.split('/')[2].split('?')[0];
+    else if (urlObj.hostname.includes('youtube.com') &&
+             (urlObj.pathname.startsWith('/embed/') || urlObj.pathname.startsWith('/shorts/'))) {
+      id = urlObj.pathname.split('/')[2];
     }
-    
-    return null;
+
+    return id && VIDEO_ID.test(id) ? id : null;
   } catch (e) {
     console.error('Error parsing URL:', e);
     return null;
@@ -38,14 +40,13 @@ function extractVideoId(url) {
 browser.webRequest.onBeforeRequest.addListener(
   function(details) {
     const videoId = extractVideoId(details.url);
-    
+
     if (videoId) {
-      // Redirect to inv.nadeko.net with the video ID
-      const invidiousUrl = `https://inv.nadeko.net/watch?v=${videoId}`;
-      console.log(`Redirecting ${details.url} to ${invidiousUrl}`);
-      return { redirectUrl: invidiousUrl };
+      const handoffUrl = `${browser.runtime.getURL('open.html')}?v=${videoId}`;
+      console.log(`Sending ${details.url} to Brave`);
+      return { redirectUrl: handoffUrl };
     }
-    
+
     // If no video ID found, allow the request to proceed normally
     return {};
   },
@@ -61,4 +62,4 @@ browser.webRequest.onBeforeRequest.addListener(
   ["blocking"]
 );
 
-console.log('YouTube to Invidious redirector loaded');
+console.log('YouTube to Brave redirector loaded');

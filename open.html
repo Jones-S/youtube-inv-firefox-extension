@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Opening in Brave…</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 20vh auto; padding: 0 1rem; color: #222; }
+    @media (prefers-color-scheme: dark) { body { background: #1c1b22; color: #eee; } a { color: #8ab4ff; } }
+    h1 { font-size: 1.25rem; }
+    .muted { opacity: .7; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Opening in Brave…</h1>
+  <p id="status">The YouTube link is copied to your clipboard.</p>
+  <p class="muted">
+    Nothing happening? Make sure the OpenInBrave helper app is installed (see the README),
+    or <a id="retry" href="#">try again</a> · <a id="invidious" href="#">watch on Invidious</a>.
+  </p>
+  <script src="open.js"></script>
+</body>
+</html>
